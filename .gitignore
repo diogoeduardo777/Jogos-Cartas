@@ -1,0 +1,5 @@
+# Pasta interna de ferramentas do Claude Code (servidor de preview etc.)
+.claude/
+
+# Arquivos pessoais que não fazem parte do jogo
+*.docx

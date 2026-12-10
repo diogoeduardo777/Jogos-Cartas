@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projeto 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/poker.css" />
+</head>
+<body>
+  <!-- ============ TELA INICIAL ============ -->
+  <div id="startScreen" class="screen start-screen">
+    <div class="start-card">
+      <div class="start-logo">
+        <span class="suit suit-red">&#9829;</span><span class="suit">&#9824;</span>
+        <h1>Poker</h1>
+        <span class="suit suit-red">&#9830;</span><span class="suit">&#9827;</span>
+      </div>
+      <p class="start-sub">Texas Hold'em clássico — 2 cartas na mão, 5 na mesa. Aposte, blefe e leve o pote.</p>
+
+      <div class="start-field">
+        <label>Quantos oponentes (IA)?</label>
+        <div class="seg" id="opponentSeg">
+          <button class="seg-btn" data-value="1">1</button>
+          <button class="seg-btn active" data-value="2">2</button>
+          <button class="seg-btn" data-value="3">3</button>
+        </div>
+      </div>
+
+      <div class="start-field">
+        <label>Seu nome</label>
+        <input id="playerName" type="text" maxlength="14" placeholder="Você" />
+      </div>
+
+      <div class="start-actions">
+        <button id="startBtn" class="btn btn-gold">Sentar à mesa</button>
+        <button id="rulesBtnStart" class="btn btn-ghost">Como jogar</button>
+        <a class="btn btn-ghost small" href="index.html">&#8592; Jogar Pontinho</a>
+      </div>
+      <p class="start-foot">Fichas iniciais: <strong>1000</strong> · Blinds <strong>10/20</strong> · Último com fichas vence.</p>
+    </div>
+  </div>
+
+  <!-- ============ MESA DE POKER ============ -->
+  <div id="gameScreen" class="screen poker-screen hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand">Poker</span>
+        <span class="round-pill">Mão <span id="handNum">1</span></span>
+        <span class="round-pill" id="stageLabel">Pré-flop</span>
+      </div>
+      <div class="topbar-right">
+        <button id="rulesBtn" class="icon-btn" title="Regras">?</button>
+        <button id="menuBtn" class="icon-btn" title="Menu">&#9776;</button>
+      </div>
+    </header>
+
+    <!-- Oponentes -->
+    <section id="seats" class="seats"></section>
+
+    <!-- Centro: pote + cartas comunitárias -->
+    <section class="board">
+      <div class="pot-chip">Pote: <span id="potValue">0</span></div>
+      <div id="community" class="community"></div>
+    </section>
+
+    <!-- Jogador -->
+    <section id="meSeat" class="me-seat"></section>
+
+    <!-- Controles de aposta -->
+    <section id="controls" class="controls"></section>
+
+    <div id="log" class="log"></div>
+  </div>
+
+  <!-- ============ MODAL DE REGRAS ============ -->
+  <div id="rulesModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>Como jogar Texas Hold'em</h2>
+        <button id="closeRules" class="icon-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h3>Objetivo</h3>
+        <p>Ganhar fichas formando a <strong>melhor mão de 5 cartas</strong> (das suas 2 + 5 da mesa), ou fazendo todos desistirem. Quem fica sem fichas sai; o último com fichas vence.</p>
+
+        <h3>Como anda a mão</h3>
+        <ol>
+          <li><strong>Blinds</strong>: dois jogadores pagam as apostas obrigatórias (small/big blind).</li>
+          <li><strong>Pré-flop</strong>: cada um recebe 2 cartas fechadas e aposta.</li>
+          <li><strong>Flop</strong>: abrem 3 cartas na mesa, nova rodada de apostas.</li>
+          <li><strong>Turn</strong>: abre a 4ª carta, aposta.</li>
+          <li><strong>River</strong>: abre a 5ª carta, última aposta.</li>
+          <li><strong>Showdown</strong>: quem continua mostra as cartas; a melhor mão leva o pote.</li>
+        </ol>
+
+        <h3>Ações</h3>
+        <ul>
+          <li><strong>Desistir (fold)</strong>: joga a mão fora.</li>
+          <li><strong>Mesa (check)</strong>: passa sem apostar (quando não há aposta a pagar).</li>
+          <li><strong>Pagar (call)</strong>: iguala a aposta atual.</li>
+          <li><strong>Apostar / Aumentar (bet/raise)</strong>: coloca mais fichas.</li>
+          <li><strong>All-in</strong>: aposta todas as fichas. Se faltar para cobrir, forma-se um <em>side pot</em>.</li>
+        </ul>
+
+        <h3>Ranking das mãos (da melhor para a pior)</h3>
+        <ol class="rank-list">
+          <li>Royal Flush — 10&#9824; J&#9824; Q&#9824; K&#9824; A&#9824;</li>
+          <li>Straight Flush — sequência do mesmo naipe</li>
+          <li>Quadra — 4 cartas iguais</li>
+          <li>Full House — trinca + par</li>
+          <li>Flush — 5 do mesmo naipe</li>
+          <li>Sequência — 5 em ordem</li>
+          <li>Trinca — 3 iguais</li>
+          <li>Dois pares</li>
+          <li>Par</li>
+          <li>Carta alta</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL DE RESULTADO ============ -->
+  <div id="resultModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head"><h2 id="resultTitle">Showdown</h2></div>
+      <div class="modal-body"><div id="resultBody"></div></div>
+      <div class="modal-foot"><button id="resultBtn" class="btn btn-gold">Próxima mão</button></div>
+    </div>
+  </div>
+
+  <script src="js/poker.js"></script>
+</body>
+</html>

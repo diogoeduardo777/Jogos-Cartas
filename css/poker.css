@@ -1,0 +1,273 @@
+/* ============================================================
+   Poker (Texas Hold'em) — layout da mesa
+   Reaproveita :root, .card, .btn, .modal, .start-card de styles.css
+   ============================================================ */
+
+.poker-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 10px clamp(10px, 3vw, 26px) 14px;
+}
+
+.rank-list { font-size: .92rem; }
+.rank-list li { margin: 2px 0; }
+
+/* ---------- Oponentes ---------- */
+.seats {
+  display: flex;
+  justify-content: center;
+  gap: clamp(10px, 3vw, 26px);
+  flex-wrap: wrap;
+  min-height: 150px;
+  margin-bottom: 6px;
+}
+.seat {
+  position: relative;
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid var(--panel-line);
+  border-radius: 16px;
+  padding: 12px 16px 14px;
+  min-width: 150px;
+  text-align: center;
+  transition: box-shadow .25s ease, border-color .25s ease, transform .25s ease, opacity .25s ease;
+}
+.seat.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(231, 198, 107, 0.4), 0 6px 22px rgba(0, 0, 0, 0.45);
+  transform: translateY(-2px);
+}
+.seat.folded { opacity: .45; filter: grayscale(0.7); }
+.seat.winner {
+  border-color: #58d68d;
+  box-shadow: 0 0 0 2px #58d68d, 0 0 24px rgba(88, 214, 141, 0.6);
+}
+.seat-name { font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.seat-chips { font-size: .82rem; color: var(--gold); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.seat-cards { display: flex; justify-content: center; gap: 4px; margin: 8px 0 6px; min-height: 60px; }
+.seat-cards .card { width: 42px; height: 60px; }
+.seat-cards .card .rank { font-size: .72rem; top: 3px; left: 4px; }
+.seat-cards .card .rank .s { font-size: .62rem; }
+.seat-cards .card .pip { font-size: 1.1rem; }
+
+.seat-action {
+  font-size: .74rem;
+  color: var(--text-dim);
+  min-height: 16px;
+}
+.seat-action.aggressive { color: #ffcf6b; font-weight: 600; }
+.bet-chip {
+  position: absolute;
+  bottom: -12px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--gold);
+  color: #3a2c07;
+  font-size: .72rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px var(--shadow);
+  white-space: nowrap;
+}
+.dealer-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  color: #1c2333;
+  font-size: .72rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px var(--shadow);
+}
+.blind-tag {
+  position: absolute;
+  top: 8px; left: 8px;
+  font-size: .62rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text);
+}
+
+/* ---------- Centro / mesa ---------- */
+.board {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 14px 0;
+}
+.pot-chip {
+  font-family: "Cinzel", serif;
+  font-size: 1.15rem;
+  color: var(--gold);
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--panel-line);
+  padding: 8px 22px;
+  border-radius: 999px;
+  letter-spacing: .5px;
+}
+.community {
+  display: flex;
+  gap: 8px;
+  min-height: 94px;
+  align-items: center;
+}
+.community .card {
+  animation: dealIn .35s ease backwards;
+}
+.community .slot {
+  width: 66px; height: 94px;
+  border-radius: 8px;
+  border: 2px dashed rgba(255, 255, 255, 0.14);
+}
+@keyframes dealIn {
+  from { opacity: 0; transform: translateY(-14px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Jogador ---------- */
+.me-seat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding: 10px 0 4px;
+}
+.me-cards { display: flex; gap: 8px; }
+.me-info { text-align: left; }
+.me-info .seat-name { justify-content: flex-start; font-size: 1.1rem; }
+.me-info .seat-chips { font-size: 1rem; }
+.me-hand-strength {
+  font-size: .82rem;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+/* Aviso de projetos (outs): o que ajuda no turn/river */
+.draw-hint {
+  margin-top: 8px;
+  background: rgba(60, 140, 210, .12);
+  border: 1px solid rgba(100, 180, 255, .35);
+  border-radius: 10px;
+  padding: 7px 10px;
+  max-width: 340px;
+}
+.draw-hint .dh-title {
+  font-size: .76rem;
+  font-weight: 700;
+  color: #9fd0ff;
+  margin-bottom: 3px;
+}
+.draw-hint .dh-line {
+  font-size: .8rem;
+  color: var(--text-dim);
+  padding: 1px 0;
+}
+.draw-hint .dh-line b { color: #d7ecff; }
+.draw-hint .dh-count { opacity: .6; }
+.me-seat.active .me-cards .card {
+  box-shadow: 0 0 0 2px var(--gold), 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Controles ---------- */
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-height: 92px;
+  padding: 6px 0 2px;
+}
+.controls-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.raise-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid var(--panel-line);
+  border-radius: 12px;
+  padding: 8px 14px;
+}
+.raise-row input[type="range"] {
+  width: clamp(120px, 34vw, 260px);
+  accent-color: var(--gold);
+}
+.raise-amount {
+  font-weight: 700;
+  color: var(--gold);
+  min-width: 56px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.wait-msg {
+  color: var(--text-dim);
+  font-size: .9rem;
+  min-height: 24px;
+}
+.turn-banner {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+/* ---------- Resultado ---------- */
+.res-line { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed var(--panel-line); }
+.res-line b { color: var(--gold); text-align: right; }
+.res-line .you { color: var(--gold); font-weight: 700; }
+
+/* banner da mão vencedora */
+.win-banner {
+  background: rgba(88, 214, 141, 0.12);
+  border: 1px solid rgba(88, 214, 141, 0.4);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.win-banner .wb-title { color: #7fe3a6; font-weight: 700; margin-bottom: 8px; line-height: 1.4; }
+.win-banner .wb-title u { text-decoration-color: #58d68d; }
+.pr-tag { font-size: .72rem; color: var(--text-dim); margin-top: 6px; }
+
+/* cartas mini no modal */
+.reveal-cards { display: flex; gap: 4px; flex-wrap: wrap; }
+.modal .card.mini { width: 36px; height: 50px; box-shadow: 0 2px 5px var(--shadow); }
+.modal .card.mini .rank { font-size: .6rem; top: 2px; left: 3px; }
+.modal .card.mini .rank.br { display: none; }
+.modal .card.mini .rank .s { font-size: .5rem; }
+.modal .card.mini .pip { font-size: .95rem; }
+.modal .card.win-card { box-shadow: 0 0 0 2px #58d68d, 0 0 10px rgba(88, 214, 141, 0.55); }
+
+/* linha de cada jogador revelado */
+.player-reveal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 2px;
+  border-bottom: 1px dashed var(--panel-line);
+}
+.player-reveal .pr-name { font-weight: 600; min-width: 74px; }
+.player-reveal .pr-combo { margin-left: auto; color: var(--text-dim); font-size: .84rem; text-align: right; }
+.player-reveal.win { background: rgba(88, 214, 141, 0.08); border-radius: 8px; }
+.player-reveal.win .pr-combo { color: #7fe3a6; font-weight: 700; }
+.player-reveal.foldedp .pr-name,
+.player-reveal.foldedp .pr-combo { opacity: .55; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 560px) {
+  .seat-cards .card { width: 34px; height: 48px; }
+  .community .card, .community .slot { width: 46px; height: 66px; }
+  .log { display: none; }
+}
