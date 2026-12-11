@@ -306,8 +306,42 @@
 .player-reveal.foldedp .pr-combo { opacity: .55; }
 
 /* ---------- Responsivo ---------- */
-@media (max-width: 560px) {
+@media (max-width: 680px) {
+  /* Oponentes numa linha única que rola na horizontal — assim mesas de 4-6
+     jogadores não quebram em várias linhas empurrando a mesa e os controles
+     pra fora da tela no celular. */
+  .seats {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 0;
+    padding: 2px 2px 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .seat { flex: 0 0 auto; min-width: 116px; padding: 8px 10px 10px; }
+  .seat-cards { min-height: 50px; margin: 6px 0 4px; }
   .seat-cards .card { width: 34px; height: 48px; }
+
+  .board { gap: 10px; padding: 8px 0; }
+  .community { gap: 6px; min-height: 68px; }
   .community .card, .community .slot { width: 46px; height: 66px; }
+
+  .me-seat { margin-top: 10px; gap: 12px; }
+
+  /* Controles sempre acessíveis: fixos no rodapé da tela. */
+  .controls {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    min-height: 0;
+    background: rgba(9, 28, 21, 0.94);
+    border-top: 1px solid var(--panel-line);
+    border-radius: 14px 14px 0 0;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
+  }
+
   .log { display: none; }
 }
