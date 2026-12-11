@@ -42,6 +42,46 @@
   border-color: #58d68d;
   box-shadow: 0 0 0 2px #58d68d, 0 0 24px rgba(88, 214, 141, 0.6);
 }
+/* cadeira que está virando as cartas agora */
+.seat.revealing {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(231, 198, 107, 0.55), 0 0 26px rgba(231, 198, 107, 0.5);
+  transform: translateY(-3px);
+}
+
+/* virada da carta no showdown */
+@keyframes flipReveal {
+  0%   { transform: rotateY(90deg) scale(0.92); opacity: .15; }
+  55%  { transform: rotateY(-10deg) scale(1.06); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+.seat-cards .card.flip-reveal { animation: flipReveal .5s ease; backface-visibility: hidden; }
+
+/* aviso flutuante sobre a mesa (fim da mão por desistência) */
+.table-banner {
+  position: fixed;
+  top: 32%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 60;
+  background: rgba(16, 24, 20, 0.92);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-family: "Cinzel", serif;
+  font-size: clamp(1rem, 3.5vw, 1.4rem);
+  text-align: center;
+  padding: 14px 26px;
+  border-radius: 14px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  animation: bannerPop 1.6s ease forwards;
+}
+@keyframes bannerPop {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+  12%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  80%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.98); }
+}
 .seat-name { font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .seat-chips { font-size: .82rem; color: var(--gold); margin-top: 2px; font-variant-numeric: tabular-nums; }
 .seat-cards { display: flex; justify-content: center; gap: 4px; margin: 8px 0 6px; min-height: 60px; }

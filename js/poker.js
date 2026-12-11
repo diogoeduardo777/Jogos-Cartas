@@ -24,10 +24,15 @@ const SMALL_BLIND = 10;
 const BIG_BLIND = 20;
 
 // Personalidades da IA: aggr (agressividade), bluff (frequência de blefe), tight (quão exigente)
+// Os três primeiros são os nomes pedidos (entram primeiro, em ordem); os demais
+// completam mesas maiores. Cada um com uma personalidade diferente.
 const AI_STYLES = [
-  { name: "Neymar Jr", aggr: 1.35, bluff: 0.38, tight: 0.6 },      // agressivo e blefador
-  { name: "Luiz Inácio Lula da Silva", aggr: 1.0, bluff: 0.18, tight: 1.0 }, // equilibrado
-  { name: "Carlos Vinício", aggr: 0.95, bluff: 0.1, tight: 1.1 },  // cauteloso
+  { name: "Neymar Jr", aggr: 1.35, bluff: 0.38, tight: 0.6 },                 // agressivo e blefador
+  { name: "Luiz Inácio Lula da Silva", aggr: 1.0, bluff: 0.18, tight: 1.0 },  // equilibrado
+  { name: "Carlos Vinício", aggr: 0.95, bluff: 0.1, tight: 1.1 },             // cauteloso
+  { name: "Galvão Bueno", aggr: 1.1, bluff: 0.2, tight: 0.95 },               // empolgado
+  { name: "Silvio Santos", aggr: 1.2, bluff: 0.3, tight: 0.8 },               // showman, arrisca
+  { name: "Faustão", aggr: 0.9, bluff: 0.15, tight: 1.15 },                   // paciente
 ];
 
 const CAT_NAMES = [
@@ -215,15 +220,15 @@ function describeDrawBucket(cat, cards) {
    ============================================================ */
 function newGame(numOpponents, playerName) {
   busy = false;
-  const styles = shuffle([...AI_STYLES]);
+  const n = Math.min(numOpponents, AI_STYLES.length); // nunca mais bots do que nomes
   const players = [
     { id: 0, name: playerName || "Você", isHuman: true, chips: START_CHIPS, style: null },
   ];
-  for (let i = 0; i < numOpponents; i++) {
-    players.push({ id: i + 1, name: styles[i].name, isHuman: false, chips: START_CHIPS, style: styles[i] });
+  for (let i = 0; i < n; i++) {
+    players.push({ id: i + 1, name: AI_STYLES[i].name, isHuman: false, chips: START_CHIPS, style: AI_STYLES[i] });
   }
   players.forEach((p) => Object.assign(p, {
-    hole: [], bet: 0, totalInvested: 0, inHand: false, allIn: false, acted: false, lastAction: "", out: false,
+    hole: [], bet: 0, totalInvested: 0, inHand: false, allIn: false, acted: false, lastAction: "", out: false, revealed: false,
   }));
 
   P = {
@@ -232,7 +237,7 @@ function newGame(numOpponents, playerName) {
     deck: [], community: [], stage: "preflop",
     currentBet: 0, minRaise: BIG_BLIND, toAct: -1,
     hand: 0, handOver: false, reveal: false, waitingHuman: false,
-    preflopFirst: 0,
+    preflopFirst: 0, flipId: null, revealStage: false,
   };
   showScreen("game");
   startHand();
@@ -277,8 +282,10 @@ function startHand() {
   P.handOver = false;
   P.reveal = false;
   P.waitingHuman = false;
+  P.flipId = null;
+  P.revealStage = false;
   P.players.forEach((p) => Object.assign(p, {
-    hole: [], bet: 0, totalInvested: 0, inHand: !p.out, allIn: false, acted: false, lastAction: "",
+    hole: [], bet: 0, totalInvested: 0, inHand: !p.out, allIn: false, acted: false, lastAction: "", revealed: false, _winner: false,
   }));
 
   // botão vai para o próximo vivo
@@ -455,10 +462,18 @@ function awardToLast() {
   w.chips += pot;
   w._winner = true;
   P.handOver = true;
-  P.reveal = true;              // revela as cartas de todos (para aprender)
-  render();
-  showResult(`${w.isHuman ? "Você levou" : w.name + " levou"} o pote (${pot}) — os outros desistiram.`,
-    [{ winners: [w], amount: pot, hand: "ganhou sem showdown" }]);
+  render(); // destaca o vencedor na mesa (cartas dos que desistiram ainda fechadas)
+
+  // Transição clara: não jogar o painel na cara de uma vez.
+  // Mostra um aviso sobre a mesa e só depois abre o resumo.
+  const quem = w.isHuman ? "Você leva" : w.name + " leva";
+  flashBanner(`${quem} o pote (${pot}) — os outros desistiram`);
+  P.reveal = true; // no painel as cartas de todos aparecem (para aprender)
+  setTimeout(() => {
+    render();
+    showResult(`${w.isHuman ? "Você levou" : w.name + " levou"} o pote (${pot}) — os outros desistiram.`,
+      [{ winners: [w], amount: pot, hand: "ganhou sem showdown" }]);
+  }, 1500);
 }
 
 // Monta os potes (principal + side pots) a partir do total investido por cada um
@@ -495,7 +510,6 @@ function buildPots() {
 
 function showdown() {
   P.handOver = true;
-  P.reveal = true;
 
   const scores = {};
   activePlayers().forEach((p) => { scores[p.id] = evaluateBest([...p.hole, ...P.community]); });
@@ -516,8 +530,48 @@ function showdown() {
     results.push({ winners: ordered, amount: pot.amount, hand: handName(scores[best.id]) });
   });
 
-  render();
-  showResult(pots.length > 1 ? "Showdown (com side pots)" : "Showdown", results);
+  // Vira as cartas dos que foram ao showdown, uma a uma, e só então abre o painel.
+  const title = pots.length > 1 ? "Showdown (com side pots)" : "Showdown";
+  revealThenResult(title, results);
+}
+
+// Vira as cartas dos oponentes que ainda estão na mão (um por vez) antes do resumo.
+function revealThenResult(title, results) {
+  const opps = activePlayers().filter((p) => !p.isHuman && p.hole.length);
+  if (opps.length === 0) { // nada a virar (ex.: só o humano continuou)
+    P.reveal = true;
+    render();
+    setTimeout(() => showResult(title, results), 300);
+    return;
+  }
+  P.revealStage = true;
+  let i = 0;
+  (function step() {
+    if (i >= opps.length) {
+      P.reveal = true;
+      P.revealStage = false;
+      P.flipId = null;
+      render();
+      setTimeout(() => showResult(title, results), 700); // respira antes do painel
+      return;
+    }
+    const p = opps[i++];
+    p.revealed = true;
+    P.flipId = p.id;
+    render();
+    setTimeout(step, 700);
+  })();
+}
+
+// Aviso flutuante sobre a mesa (transição suave para o fim da mão)
+function flashBanner(text) {
+  const g = document.getElementById("gameScreen");
+  if (!g) return;
+  const el = document.createElement("div");
+  el.className = "table-banner";
+  el.textContent = text;
+  g.appendChild(el);
+  setTimeout(() => el.remove(), 1600);
 }
 
 function orderFromButton(ps) {
@@ -629,12 +683,14 @@ function render() {
   renderSeats();
   renderCommunity();
   renderMe();
+  renderControls(); // mantém a área de ações coerente (limpa ao acabar a mão/showdown)
 }
 
 function seatMarkup(p, isMe) {
   const wrap = document.createElement("div");
   wrap.className = "seat" + (P.toAct === P.players.indexOf(p) && !P.handOver ? " active" : "")
-    + (!p.inHand && !p.out ? " folded" : "") + (p._winner ? " winner" : "");
+    + (!p.inHand && !p.out ? " folded" : "") + (p._winner ? " winner" : "")
+    + (P.flipId === p.id ? " revealing" : "");
   if (p.out) wrap.style.opacity = ".35";
 
   // dealer / blind marcadores
@@ -647,9 +703,14 @@ function seatMarkup(p, isMe) {
   // cartas
   const cards = document.createElement("div");
   cards.className = "seat-cards";
-  const showFace = isMe || (P.reveal && p.hole.length > 0);
+  const showFace = isMe || p.revealed || (P.reveal && p.hole.length > 0);
   if (p.hole.length) {
-    p.hole.forEach((c) => cards.appendChild(cardEl(c, !showFace)));
+    const flip = showFace && P.flipId === p.id; // anima só a cadeira virada agora
+    p.hole.forEach((c) => {
+      const ce = cardEl(c, !showFace);
+      if (flip) ce.classList.add("flip-reveal");
+      cards.appendChild(ce);
+    });
   }
 
   wrap.innerHTML = `
